@@ -301,8 +301,16 @@ const faces = Object.fromEntries(team.map((lid) => [lid.slug, lid]));
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
+    function keuzehulpUrl(open) {
+      const p = new URLSearchParams(location.search);
+      p.delete("keuzehulp");
+      const qs = p.toString();
+      return (qs ? `?${qs}` : location.pathname) + (open ? "#keuzehulp" : "");
+    }
     dialog.addEventListener("close", () => {
-      if (location.hash === "#keuzehulp") history.replaceState(null, "", `${location.pathname}${location.search}`);
+      if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
+        history.replaceState(null, "", keuzehulpUrl(false));
+      }
     });
     window.addEventListener("resize", () => dialog.open && drawWires());
     dialog.addEventListener("kompas:open", () => {
@@ -310,7 +318,7 @@ const faces = Object.fromEntries(team.map((lid) => [lid.slug, lid]));
       render();
       if (!dialog.open) dialog.showModal();
       requestAnimationFrame(drawWires);
-      if (location.hash !== "#keuzehulp") history.replaceState(null, "", `${location.pathname}${location.search}#keuzehulp`);
+      history.replaceState(null, "", keuzehulpUrl(true));
     });
   }
 </script>

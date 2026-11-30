@@ -132,6 +132,14 @@ const useVisual = weergave.mobiel === "visual" || weergave.desktop === "visual";
       render();
     }
 
+    function keuzehulpUrl(open) {
+      const p = new URLSearchParams(location.search);
+      // Instagram-safe entry: /team?keuzehulp — settle on #keuzehulp once open.
+      p.delete("keuzehulp");
+      const qs = p.toString();
+      return (qs ? `?${qs}` : location.pathname) + (open ? "#keuzehulp" : "");
+    }
+
     function open() {
       if (wantsVisual()) {
         visual.dispatchEvent(new CustomEvent("kompas:open"));
@@ -140,7 +148,7 @@ const useVisual = weergave.mobiel === "visual" || weergave.desktop === "visual";
       stack.length = 0;
       push({ kind: "home" });
       if (!dialog.open) dialog.showModal();
-      if (location.hash !== "#keuzehulp") history.replaceState(null, "", `${location.pathname}${location.search}#keuzehulp`);
+      history.replaceState(null, "", keuzehulpUrl(true));
     }
 
     bodyEl.addEventListener("click", (event) => {
@@ -184,10 +192,13 @@ const useVisual = weergave.mobiel === "visual" || weergave.desktop === "visual";
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener("close", () => {
-      if (location.hash === "#keuzehulp") history.replaceState(null, "", `${location.pathname}${location.search}`);
+      if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
+        history.replaceState(null, "", keuzehulpUrl(false));
+      }
     });
     document.querySelectorAll("[data-open-keuzehulp]").forEach((button) => button.addEventListener("click", open));
-    if (location.hash === "#keuzehulp") {
+    // #keuzehulp (in-site) or ?keuzehulp (Instagram-safe — IG turns # into %23).
+    if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
       open();
       // Arriving from another page: the hash used to scroll to the filter bar.
       // Open the compass and leave the team page at the top.

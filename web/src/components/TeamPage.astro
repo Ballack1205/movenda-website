@@ -521,6 +521,9 @@ const filters = [
 
     function syncUrl() {
       const p = new URLSearchParams(location.search);
+      // Instagram-safe entry: /team?keuzehulp — drop the flag once open so the URL
+      // settles on #keuzehulp (same as in-site links).
+      p.delete("keuzehulp");
       if (selected.size) p.set("k", [...selected].join(","));
       else p.delete("k");
       const qs = p.toString();
@@ -625,18 +628,19 @@ const filters = [
     });
     dialog.addEventListener("close", syncUrl);
 
-    // Deep links: ?k=tag,tag prefills (a therapist can send a patient a link); #keuzehulp opens it.
-    // Remember the hash first: renderResults() rewrites the URL and would drop it.
-    const openFromHash = location.hash === "#keuzehulp";
+    // Deep links: ?k=tag,tag prefills; #keuzehulp or ?keuzehulp opens it
+    // (?keuzehulp is Instagram-safe — IG turns # into %23).
+    // Remember open intent first: renderResults() rewrites the URL and would drop it.
     const params = new URLSearchParams(location.search);
+    const openFromLink = location.hash === "#keuzehulp" || params.has("keuzehulp");
     const known = new Set([...dialog.querySelectorAll("[data-tag]")].map((b) => b.dataset.tag));
     const initialTags = (params.get("k") || "").split(",").filter((id) => known.has(id));
     for (const id of initialTags) selected.add(id);
     renderResults();
-    if (initialTags.length || openFromHash) open();
+    if (initialTags.length || openFromLink) open();
     // #keuzehulp used to be the filter bar, so arriving from another page
     // scrolled there. The compass is the destination; stay at the top.
-    if (openFromHash) {
+    if (openFromLink) {
       const pin = () => window.scrollTo(0, 0);
       pin();
       requestAnimationFrame(pin);
