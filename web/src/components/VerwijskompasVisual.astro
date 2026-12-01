@@ -301,16 +301,22 @@ const faces = Object.fromEntries(team.map((lid) => [lid.slug, lid]));
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
+    function teamBasePath() {
+      return location.pathname.replace(/\/$/, "").replace(/\/keuzehulp$/, "") || "/";
+    }
     function keuzehulpUrl(open) {
       const p = new URLSearchParams(location.search);
       p.delete("keuzehulp");
       const qs = p.toString();
-      return (qs ? `?${qs}` : location.pathname) + (open ? "#keuzehulp" : "");
+      const base = open ? `${teamBasePath()}/keuzehulp` : teamBasePath();
+      return base + (qs ? `?${qs}` : "");
     }
     dialog.addEventListener("close", () => {
-      if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
-        history.replaceState(null, "", keuzehulpUrl(false));
-      }
+      const onLink =
+        location.hash === "#keuzehulp" ||
+        new URLSearchParams(location.search).has("keuzehulp") ||
+        /\/keuzehulp\/?$/.test(location.pathname);
+      if (onLink) history.replaceState(null, "", keuzehulpUrl(false));
     });
     window.addEventListener("resize", () => dialog.open && drawWires());
     dialog.addEventListener("kompas:open", () => {

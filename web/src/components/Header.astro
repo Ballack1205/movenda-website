@@ -626,25 +626,30 @@ const plain = items.filter((i) => !i.children || i.children.length === 0);
 
   toggle?.addEventListener("click", () => setMenu(!menuOpen()));
 
-  // On the team page the appointment link is /team#keuzehulp. A click while
-  // already there must open the compass, the same button as "Vind je collega",
-  // without scrolling. From any other page the link still navigates, and the
-  // team page opens the compass on load.
+  // On the team page the appointment link is /team#keuzehulp or /team/keuzehulp.
+  // A click while already there must open the compass, the same button as
+  // "Vind je collega", without scrolling. From any other page the link still
+  // navigates, and the team page opens the compass on load.
   document.addEventListener("click", (event) => {
     const link = (event.target as Element | null)?.closest?.("a[href]");
     if (!link) return;
     const raw = link.getAttribute("href") || "";
-    if (!raw.includes("#keuzehulp")) return;
     let target: URL;
     try {
       target = new URL(raw, location.origin);
     } catch {
       return;
     }
-    if (target.hash !== "#keuzehulp") return;
-    const here = location.pathname.replace(/\/$/, "") || "/";
     const there = target.pathname.replace(/\/$/, "") || "/";
-    if (here !== there || !/^\/(en\/)?team$/.test(here)) return;
+    const thereBase = there.replace(/\/keuzehulp$/, "");
+    const wantsKeuzehulp =
+      target.hash === "#keuzehulp" ||
+      target.searchParams.has("keuzehulp") ||
+      /\/keuzehulp$/.test(there);
+    if (!wantsKeuzehulp || !/^\/(en\/)?team$/.test(thereBase)) return;
+    const here = location.pathname.replace(/\/$/, "") || "/";
+    const hereBase = here.replace(/\/keuzehulp$/, "");
+    if (hereBase !== thereBase) return;
     const opener = document.querySelector<HTMLButtonElement>("[data-open-keuzehulp]");
     if (!opener) return;
     event.preventDefault();

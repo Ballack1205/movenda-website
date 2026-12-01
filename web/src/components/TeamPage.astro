@@ -519,15 +519,22 @@ const filters = [
 
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-    function syncUrl() {
+    function teamBasePath() {
+      return location.pathname.replace(/\/$/, "").replace(/\/keuzehulp$/, "") || "/";
+    }
+    function keuzehulpUrl(open) {
       const p = new URLSearchParams(location.search);
-      // Instagram-safe entry: /team?keuzehulp — drop the flag once open so the URL
-      // settles on #keuzehulp (same as in-site links).
+      // Instagram-safe entries: /team/keuzehulp or /team?keuzehulp. Prefer the
+      // path while open; drop the query flag. #keuzehulp still opens on load.
       p.delete("keuzehulp");
       if (selected.size) p.set("k", [...selected].join(","));
       else p.delete("k");
       const qs = p.toString();
-      history.replaceState(null, "", (qs ? `?${qs}` : location.pathname) + (dialog.open ? "#keuzehulp" : ""));
+      const path = open ? `${teamBasePath()}/keuzehulp` : teamBasePath();
+      return path + (qs ? `?${qs}` : "");
+    }
+    function syncUrl() {
+      history.replaceState(null, "", keuzehulpUrl(dialog.open));
     }
 
     function renderResults() {
@@ -628,11 +635,14 @@ const filters = [
     });
     dialog.addEventListener("close", syncUrl);
 
-    // Deep links: ?k=tag,tag prefills; #keuzehulp or ?keuzehulp opens it
-    // (?keuzehulp is Instagram-safe — IG turns # into %23).
+    // Deep links: ?k=tag,tag prefills; #keuzehulp / ?keuzehulp / /team/keuzehulp open it
+    // (path + query are Instagram-safe — IG turns # into %23).
     // Remember open intent first: renderResults() rewrites the URL and would drop it.
     const params = new URLSearchParams(location.search);
-    const openFromLink = location.hash === "#keuzehulp" || params.has("keuzehulp");
+    const openFromLink =
+      location.hash === "#keuzehulp" ||
+      params.has("keuzehulp") ||
+      /\/keuzehulp\/?$/.test(location.pathname);
     const known = new Set([...dialog.querySelectorAll("[data-tag]")].map((b) => b.dataset.tag));
     const initialTags = (params.get("k") || "").split(",").filter((id) => known.has(id));
     for (const id of initialTags) selected.add(id);

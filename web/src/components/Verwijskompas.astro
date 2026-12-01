@@ -132,12 +132,23 @@ const useVisual = weergave.mobiel === "visual" || weergave.desktop === "visual";
       render();
     }
 
+    function teamBasePath() {
+      return location.pathname.replace(/\/$/, "").replace(/\/keuzehulp$/, "") || "/";
+    }
     function keuzehulpUrl(open) {
       const p = new URLSearchParams(location.search);
-      // Instagram-safe entry: /team?keuzehulp — settle on #keuzehulp once open.
+      // Instagram-safe: /team/keuzehulp or /team?keuzehulp. Prefer the path while open.
       p.delete("keuzehulp");
       const qs = p.toString();
-      return (qs ? `?${qs}` : location.pathname) + (open ? "#keuzehulp" : "");
+      const path = open ? `${teamBasePath()}/keuzehulp` : teamBasePath();
+      return path + (qs ? `?${qs}` : "");
+    }
+    function isKeuzehulpLink() {
+      return (
+        location.hash === "#keuzehulp" ||
+        new URLSearchParams(location.search).has("keuzehulp") ||
+        /\/keuzehulp\/?$/.test(location.pathname)
+      );
     }
 
     function open() {
@@ -192,13 +203,11 @@ const useVisual = weergave.mobiel === "visual" || weergave.desktop === "visual";
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener("close", () => {
-      if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
-        history.replaceState(null, "", keuzehulpUrl(false));
-      }
+      if (isKeuzehulpLink()) history.replaceState(null, "", keuzehulpUrl(false));
     });
     document.querySelectorAll("[data-open-keuzehulp]").forEach((button) => button.addEventListener("click", open));
-    // #keuzehulp (in-site) or ?keuzehulp (Instagram-safe — IG turns # into %23).
-    if (location.hash === "#keuzehulp" || new URLSearchParams(location.search).has("keuzehulp")) {
+    // #keuzehulp (in-site) or /team/keuzehulp / ?keuzehulp (Instagram-safe — IG turns # into %23).
+    if (isKeuzehulpLink()) {
       open();
       // Arriving from another page: the hash used to scroll to the filter bar.
       // Open the compass and leave the team page at the top.

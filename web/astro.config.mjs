@@ -24,6 +24,9 @@ const SITEMAP_EXCLUDE = new Set([
   "/en/welkom",
   "/zoeken",
   "/en/zoeken",
+  // Alias of /team that only opens the keuzehulp (canonical stays /team).
+  "/team/keuzehulp",
+  "/en/team/keuzehulp",
 ]);
 
 /**
