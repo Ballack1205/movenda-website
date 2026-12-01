@@ -27,6 +27,9 @@ const SITEMAP_EXCLUDE = new Set([
   // Alias of /team that only opens the keuzehulp (canonical stays /team).
   "/team/keuzehulp",
   "/en/team/keuzehulp",
+  // Alias of /groepslessen that scrolls to the signup form.
+  "/groepslessen/inschrijven",
+  "/en/groepslessen/inschrijven",
 ]);
 
 /**

@@ -859,7 +859,8 @@ export function lesHref(
     (d) => d.titel.toLowerCase() === name || d.menuLabel?.toLowerCase() === name || d.slug === name,
   );
   if (match) return dienstHref(match, lang);
-  return lang === "en" ? "/en/groepslessen#inschrijven" : "/groepslessen#inschrijven";
+  // Path form is Instagram-safe (# becomes %23 in IG link lists).
+  return lang === "en" ? "/en/groepslessen/inschrijven" : "/groepslessen/inschrijven";
 }
 
 export function formatPrijs(

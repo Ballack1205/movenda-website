@@ -206,6 +206,16 @@ const jsonLd = [
   const form = document.querySelector<HTMLFormElement>("[data-groep-form]");
   const status = document.querySelector<HTMLElement>("[data-groep-status]");
   const api = import.meta.env.PUBLIC_CONTACT_API_URL || "https://movenda-contact-api.onrender.com";
+
+  // Instagram-safe deep link: /groepslessen/inschrijven (IG turns # into %23).
+  // #inschrijven on the same page still works via the browser.
+  if (/\/inschrijven\/?$/.test(location.pathname)) {
+    const pin = () => document.getElementById("inschrijven")?.scrollIntoView();
+    pin();
+    requestAnimationFrame(pin);
+    window.addEventListener("load", pin, { once: true });
+  }
+
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!form || !status) return;

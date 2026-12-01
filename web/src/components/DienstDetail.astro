@@ -248,7 +248,7 @@ const heroSrc = dienst.afbeelding
       {ctaLabel}
     </a>
     {dienst.categorie === "mpc-groep" && dienst.slug !== "corporate-coaching" && !isB2bDienst(dienst) && (
-      <a href={localizeHref("/groepslessen#inschrijven", lang)} class="text-sm font-semibold text-brand-primary hover:underline">
+      <a href={localizeHref("/groepslessen/inschrijven", lang)} class="text-sm font-semibold text-brand-primary hover:underline">
         {lang === "en" ? "Book a trial class" : "Boek een proefles"}
       </a>
     )}
