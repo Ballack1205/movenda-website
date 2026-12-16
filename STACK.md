@@ -51,6 +51,8 @@ Studio copy in **Dutch**. One “Teamlid” list, filterable by locatie. Unpubli
 
 Publish → webhook → site rebuild (~1 min). Tell Julie that so she does not think it is broken.
 
+Price indexation: Julie fills `nieuwBedrag` per Prijs and one date in Site-instellingen → Prijzen (`nieuwePrijzenVanaf`). The build shows the new amount from that day (Belgian time); `.github/workflows/prijsindexatie.yml` triggers the Render deploy hooks (`RENDER_DEPLOY_HOOK_WWW` / `_MPC` secrets) just after 00:00 that night. Afterwards move `nieuwBedrag` into `bedrag` and clear the date.
+
 ---
 
 ## Why not the other options

@@ -320,6 +320,8 @@ export interface PrijzenInfo {
   voorwaarden?: string;
   voorwaardenEn?: string;
   exBtwMpc?: boolean;
+  /** YYYY-MM-DD; from this day (Belgian time) prijsitems show their nieuwBedrag. */
+  nieuwePrijzenVanaf?: string;
   annulatiebeleid?: string;
   annulatiebeleidEn?: string;
   nomenclatuur?: NomenItem[];
@@ -618,6 +620,25 @@ export function prijsNaam(item: Pick<Prijsitem, "naam" | "naamEn">, lang: Lang =
 
 export function prijsNotitie(item: Pick<Prijsitem, "notitie" | "notitieEn">, lang: Lang = "nl"): string | undefined {
   return lang === "en" ? item.notitieEn || item.notitie : item.notitie;
+}
+
+/** Raw prijsitem as fetched: the indexation fields are resolved away by metActueelBedrag. */
+type PrijsRij = Omit<Prijsitem, "exclBtw"> & { nieuwBedrag?: number | null; nieuwePrijzenVanaf?: string | null };
+
+/** Today as YYYY-MM-DD in Belgium. PRIJZEN_DATUM overrides it to test a build as if it were another day. */
+function vandaagInBelgie(): string {
+  return process.env.PRIJZEN_DATUM || new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
+}
+
+/**
+ * Julie enters the indexed amount ahead of time (nieuwBedrag) plus one date in
+ * Site-instellingen → Prijzen. From that day the build shows the new amount;
+ * a scheduled GitHub workflow rebuilds the site just after midnight.
+ */
+function metActueelBedrag(row: PrijsRij): Omit<Prijsitem, "exclBtw"> {
+  const { nieuwBedrag, nieuwePrijzenVanaf, ...rest } = row;
+  const geindexeerd = typeof nieuwBedrag === "number" && !!nieuwePrijzenVanaf && vandaagInBelgie() >= nieuwePrijzenVanaf;
+  return geindexeerd ? { ...rest, bedrag: nieuwBedrag } : rest;
 }
 
 /** MPC (and screening) prices are quoted ex VAT when Julie says so in Site-instellingen → Prijzen. */
@@ -937,7 +958,7 @@ const locatieProjection = `{
   "updatedAt": _updatedAt
 }`;
 
-const prijsitemProjection = `{ "id": _id, naam, naamEn, categorie, bedrag, eenheid, vanaf, opAanvraag, notitie, notitieEn, volgorde }`;
+const prijsitemProjection = `{ "id": _id, naam, naamEn, categorie, bedrag, nieuwBedrag, "nieuwePrijzenVanaf": *[_id == "siteSettings"][0].prijzenInfo.nieuwePrijzenVanaf, eenheid, vanaf, opAanvraag, notitie, notitieEn, volgorde }`;
 
 const dienstProjection = `{
   "slug": slug.current,
@@ -2259,10 +2280,10 @@ async function loadFaqs(): Promise<Faq[]> {
 export async function getPrijzen(): Promise<Prijsitem[]> {
   return once("prijzen", async () => {
     const [rows, exBtwMpc] = await Promise.all([
-      sanity.fetch(`*[_type == "prijsitem"] | order(volgorde asc) ${prijsitemProjection}`) as Promise<Prijsitem[]>,
+      sanity.fetch(`*[_type == "prijsitem"] | order(volgorde asc) ${prijsitemProjection}`) as Promise<PrijsRij[]>,
       sanity.fetch(`*[_id == "siteSettings"][0].prijzenInfo.exBtwMpc`) as Promise<boolean | undefined>,
     ]);
-    const items = (rows || []).map((row) => ({ ...row, exclBtw: prijsIsExclBtw(row, exBtwMpc) }));
+    const items = (rows || []).map((row) => ({ ...metActueelBedrag(row), exclBtw: prijsIsExclBtw(row, exBtwMpc) }));
     const hidden = (await getDiensten())
       .filter((dienst) => dienst.toonInMenu === false)
       .flatMap((dienst) => [dienst.titel, dienst.titelEn].filter((naam): naam is string => !!naam))
@@ -2306,7 +2327,7 @@ export function findPrijsVoorDienst(dienst: Dienst, prijzen: Prijsitem[]): Prijs
   // The dienst projection carries the raw prijsitem; take the resolved copy (exclBtw) from the list.
   if (linked) {
     if (linked.opAanvraag) return undefined;
-    return prijzen.find((p) => p.id === linked.id) || { ...linked, exclBtw: false };
+    return prijzen.find((p) => p.id === linked.id) || { ...metActueelBedrag(linked), exclBtw: false };
   }
   const naam = normalizeNaam(dienstKorteTitel(dienst));
   if (!naam) return undefined;

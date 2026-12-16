@@ -37,6 +37,13 @@ export default defineType({
       validation: verplicht,
     }),
     defineField({ name: "bedrag", title: "Bedrag (€)", type: "number", validation: verplicht }),
+    defineField({
+      name: "nieuwBedrag",
+      title: "Nieuw bedrag na indexatie (€)",
+      type: "number",
+      description:
+        "Optioneel. Vanaf de datum in Site-instellingen → Prijzen → 'Nieuwe prijzen gelden vanaf' toont de website dit bedrag. Leeg = de prijs verandert niet.",
+    }),
     defineField({ name: "eenheid", title: "Eenheid (bv. '30 min')", type: "string" }),
     defineField({ name: "vanaf", title: "\"Vanaf\"-prijs (kan variëren per therapeut)", type: "boolean", initialValue: true }),
     defineField({ name: "opAanvraag", title: "Prijs op aanvraag (negeert bedrag)", type: "boolean", initialValue: false }),
@@ -68,10 +75,11 @@ export default defineType({
     { title: "Volgorde", name: "volgordeAsc", by: [{ field: "volgorde", direction: "asc" }] },
   ],
   preview: {
-    select: { title: "naam", categorie: "categorie", bedrag: "bedrag", opAanvraag: "opAanvraag" },
-    prepare({ title, categorie, bedrag, opAanvraag }) {
+    select: { title: "naam", categorie: "categorie", bedrag: "bedrag", nieuwBedrag: "nieuwBedrag", opAanvraag: "opAanvraag" },
+    prepare({ title, categorie, bedrag, nieuwBedrag, opAanvraag }) {
       const cat = PRIJS_CATEGORIEEN.find((c) => c.value === categorie)?.title.split(" — ")[0] || categorie;
-      return { title, subtitle: `${cat} — ${opAanvraag ? "op aanvraag" : `€${bedrag}`}` };
+      const prijs = typeof nieuwBedrag === "number" ? `€${bedrag} → €${nieuwBedrag}` : `€${bedrag}`;
+      return { title, subtitle: `${cat} — ${opAanvraag ? "op aanvraag" : prijs}` };
     },
   },
 });

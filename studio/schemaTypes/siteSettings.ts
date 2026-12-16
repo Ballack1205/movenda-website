@@ -179,6 +179,14 @@ export default defineType({
         defineField({ name: "voorwaarden", title: "Voorwaarden voor terugbetaling", type: "text", rows: 4 }),
         defineField({ name: "voorwaardenEn", title: "Voorwaarden voor terugbetaling (EN)", type: "text", rows: 4 }),
         defineField({ name: "exBtwMpc", title: "MPC-prijzen exclusief BTW", type: "boolean", initialValue: true }),
+        defineField({
+          name: "nieuwePrijzenVanaf",
+          title: "Nieuwe prijzen gelden vanaf",
+          type: "date",
+          options: { dateFormat: "DD-MM-YYYY" },
+          description:
+            "Vanaf 00:00 (Belgische tijd) op deze dag toont de website bij elke prijs het 'Nieuw bedrag na indexatie'. De site wordt die nacht automatisch opnieuw gebouwd. Leeg = geen geplande wijziging.",
+        }),
         defineField({ name: "annulatiebeleid", title: "Annulatiebeleid", type: "text", rows: 3 }),
         defineField({ name: "annulatiebeleidEn", title: "Annulatiebeleid (EN)", type: "text", rows: 3 }),
         defineField({

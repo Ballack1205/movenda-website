@@ -1,0 +1,59 @@
+name: Prijsindexatie rebuild
+
+# The site is static: prices are baked in at build time. Julie enters the
+# indexed amounts ahead of time (prijsitem.nieuwBedrag) plus one date in
+# Site-instellingen → Prijzen (nieuwePrijzenVanaf). This job rebuilds the
+# public sites just after 00:00 Belgian time on that date.
+#
+# Two UTC slots so one always lands in the 00:xx hour in Brussels:
+# 23:01 UTC in winter (CET), 22:01 UTC in summer (CEST). GitHub may start
+# scheduled runs a few minutes late; the hour check below allows for that.
+#
+# Secrets (Render Dashboard → service → Settings → Deploy Hook):
+#   RENDER_DEPLOY_HOOK_WWW  movenda-www
+#   RENDER_DEPLOY_HOOK_MPC  movenda-mpc (optional)
+
+on:
+  schedule:
+    - cron: "1 22 * * *"
+    - cron: "1 23 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Rebuild nu, ongeacht de datum in Sanity"
+        type: boolean
+        default: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check date and trigger Render deploy hooks
+        env:
+          FORCE: ${{ inputs.force || 'false' }}
+          HOOK_WWW: ${{ secrets.RENDER_DEPLOY_HOOK_WWW }}
+          HOOK_MPC: ${{ secrets.RENDER_DEPLOY_HOOK_MPC }}
+        run: |
+          set -euo pipefail
+          query='*[_id == "siteSettings"][0].prijzenInfo.nieuwePrijzenVanaf'
+          vanaf=$(curl -fsS --get "https://k73l2by8.api.sanity.io/v2026-01-01/data/query/production" \
+            --data-urlencode "query=$query" | jq -r '.result // empty')
+          vandaag=$(TZ=Europe/Brussels date +%F)
+          uur=$(TZ=Europe/Brussels date +%H)
+          echo "nieuwePrijzenVanaf=${vanaf:-<leeg>} vandaag=$vandaag uur=$uur force=$FORCE"
+
+          if [ "$FORCE" != "true" ] && { [ "$vanaf" != "$vandaag" ] || [ "$uur" != "00" ]; }; then
+            echo "Geen prijswissel op dit moment; niets te doen."
+            exit 0
+          fi
+
+          if [ -z "$HOOK_WWW" ] && [ -z "$HOOK_MPC" ]; then
+            echo "::error::Geen deploy hooks ingesteld (RENDER_DEPLOY_HOOK_WWW / RENDER_DEPLOY_HOOK_MPC)."
+            exit 1
+          fi
+          for hook in "$HOOK_WWW" "$HOOK_MPC"; do
+            if [ -n "$hook" ]; then
+              curl -fsS -X POST "$hook" > /dev/null
+              echo "Deploy gestart."
+            fi
+          done
