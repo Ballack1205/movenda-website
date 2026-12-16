@@ -202,11 +202,16 @@ const graph = toGraph([...baseGraph(settings, locaties), ...jsonLd]);
     {/* Indexed prices (prijsWissel in lib/content.ts) take over at 00:00 Belgian time without a rebuild. */}
     <script is:inline>
       (function () {
-        var els = document.querySelectorAll("[data-prijs-vanaf]");
+        var els = document.querySelectorAll("[data-prijs-vanaf], [data-prijs-tot], [data-prijs-toon]");
         if (!els.length) return;
         var vandaag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(new Date());
         els.forEach(function (el) {
-          if (vandaag >= el.getAttribute("data-prijs-vanaf")) el.textContent = el.getAttribute("data-prijs-nieuw");
+          var vanaf = el.getAttribute("data-prijs-vanaf");
+          if (vanaf && vandaag >= vanaf) el.textContent = el.getAttribute("data-prijs-nieuw");
+          var tot = el.getAttribute("data-prijs-tot");
+          if (tot && vandaag >= tot) el.hidden = true;
+          var toon = el.getAttribute("data-prijs-toon");
+          if (toon && vandaag >= toon) el.hidden = false;
         });
       })();
     </script>

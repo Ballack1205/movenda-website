@@ -170,6 +170,12 @@ export default defineType({
       group: "prijzen",
       fields: [
         defineField({ name: "basishonorarium", title: "Basishonorarium (€)", type: "number" }),
+        defineField({
+          name: "nieuwBasishonorarium",
+          title: "Nieuw basishonorarium na indexatie (€)",
+          type: "number",
+          description: "Optioneel. Vanaf 'Nieuwe prijzen gelden vanaf' (hieronder) toont de website dit bedrag. Leeg = het verandert niet.",
+        }),
         defineField({ name: "intro", title: "Introtekst boven de tabellen", type: "text", rows: 3 }),
         defineField({ name: "introEn", title: "Introtekst boven de tabellen (EN)", type: "text", rows: 3 }),
         defineField({ name: "terugbetalingStandaard", title: "Terugbetaling — standaard verzekerde", type: "string" }),

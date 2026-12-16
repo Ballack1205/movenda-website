@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { zonderLinks } from "../lib/i18n";
 import {
+  basishonorarium,
   dienstHref,
   dienstKorteTitel,
   findPrijsVoorDienst,
@@ -118,7 +119,7 @@ export const GET: APIRoute = async () => {
 
   const info = settings.prijzenInfo;
   const terugbetaling = [
-    info.basishonorarium ? `Base fee physiotherapy: €${info.basishonorarium}.` : undefined,
+    basishonorarium(info).bedrag ? `Base fee physiotherapy: €${basishonorarium(info).bedrag}.` : undefined,
     info.terugbetalingStandaard ? `Reimbursement (standard insured): ${info.terugbetalingStandaard}` : undefined,
     info.terugbetalingVt ? `Reimbursement (increased allowance / VT): ${info.terugbetalingVt}` : undefined,
     info.voorwaarden ? `Conditions: ${info.voorwaarden}` : undefined,

@@ -313,6 +313,7 @@ export interface NomenItem {
 
 export interface PrijzenInfo {
   basishonorarium?: number;
+  nieuwBasishonorarium?: number;
   intro?: string;
   introEn?: string;
   terugbetalingStandaard?: string;
@@ -675,6 +676,14 @@ export function tariefWissel(lid: Teamlid, veld: TariefVeld, formatteer: (bedrag
   const nieuw = lid.geplandeTarieven?.[veld];
   if (!lid.geplandeTarieven || typeof nieuw !== "number") return {};
   return { "data-prijs-vanaf": lid.geplandeTarieven.vanaf, "data-prijs-nieuw": formatteer(nieuw) };
+}
+
+/** Base fee with the same indexation rule; before the date the new amount comes back as `gepland`. */
+export function basishonorarium(info: PrijzenInfo): { bedrag?: number; gepland?: { bedrag: number; vanaf: string } } {
+  const { basishonorarium: bedrag, nieuwBasishonorarium: nieuw, nieuwePrijzenVanaf: vanaf } = info;
+  if (typeof nieuw !== "number" || !vanaf) return { bedrag };
+  if (vandaagInBelgie() >= vanaf) return { bedrag: nieuw };
+  return { bedrag, gepland: { bedrag: nieuw, vanaf } };
 }
 
 /** data-attributes for a visible price, read by the price swap script in Layout.astro. */
