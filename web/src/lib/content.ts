@@ -612,6 +612,8 @@ export interface Prijsitem {
   volgorde: number;
   /** Resolved in getPrijzen(): MPC/screening price and Site-instellingen says MPC quotes ex VAT. */
   exclBtw: boolean;
+  /** Indexed amount that takes over on `vanaf` (YYYY-MM-DD, Belgian time); swapped in the browser. */
+  gepland?: { bedrag: number; vanaf: string };
 }
 
 export function prijsNaam(item: Pick<Prijsitem, "naam" | "naamEn">, lang: Lang = "nl"): string {
@@ -632,13 +634,27 @@ function vandaagInBelgie(): string {
 
 /**
  * Julie enters the indexed amount ahead of time (nieuwBedrag) plus one date in
- * Site-instellingen → Prijzen. From that day the build shows the new amount;
- * a scheduled GitHub workflow rebuilds the site just after midnight.
+ * Site-instellingen → Prijzen. Builds on or after that day show the new amount.
+ * Before it, the amount ships as `gepland` and the inline script in Layout.astro
+ * swaps the visible price at 00:00 Belgian time, so no rebuild is needed that night.
  */
 function metActueelBedrag(row: PrijsRij): Omit<Prijsitem, "exclBtw"> {
   const { nieuwBedrag, nieuwePrijzenVanaf, ...rest } = row;
-  const geindexeerd = typeof nieuwBedrag === "number" && !!nieuwePrijzenVanaf && vandaagInBelgie() >= nieuwePrijzenVanaf;
-  return geindexeerd ? { ...rest, bedrag: nieuwBedrag } : rest;
+  if (typeof nieuwBedrag !== "number" || !nieuwePrijzenVanaf) return rest;
+  if (vandaagInBelgie() >= nieuwePrijzenVanaf) return { ...rest, bedrag: nieuwBedrag };
+  return { ...rest, gepland: { bedrag: nieuwBedrag, vanaf: nieuwePrijzenVanaf } };
+}
+
+/** data-attributes for a visible price, read by the price swap script in Layout.astro. */
+export function prijsWissel<T extends Pick<Prijsitem, "bedrag" | "gepland">>(
+  item: T,
+  formatteer: (item: T) => string,
+): Record<string, string> {
+  if (!item.gepland) return {};
+  return {
+    "data-prijs-vanaf": item.gepland.vanaf,
+    "data-prijs-nieuw": formatteer({ ...item, bedrag: item.gepland.bedrag }),
+  };
 }
 
 /** MPC (and screening) prices are quoted ex VAT when Julie says so in Site-instellingen → Prijzen. */

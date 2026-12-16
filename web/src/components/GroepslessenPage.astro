@@ -5,6 +5,7 @@ import {
   getLocatieBySlug,
   getPrijzenByCategorie,
   formatPrijs,
+  prijsWissel,
   getDiensten,
   formulierTekst,
   getPagina,
@@ -169,7 +170,7 @@ const jsonLd = [
               {memberships.map((item, i) => (
                 <tr class={i % 2 === 0 ? "bg-brand-surface" : ""}>
                   <td class="px-4 py-3">{prijsNaam(item, lang)}</td>
-                  <td class="px-4 py-3 text-right font-semibold text-brand-primary">{formatPrijs(item, lang)}</td>
+                  <td class="px-4 py-3 text-right font-semibold text-brand-primary" {...prijsWissel(item, (i) => formatPrijs(i, lang))}>{formatPrijs(item, lang)}</td>
                 </tr>
               ))}
             </tbody>

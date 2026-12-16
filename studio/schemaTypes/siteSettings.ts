@@ -185,7 +185,7 @@ export default defineType({
           type: "date",
           options: { dateFormat: "DD-MM-YYYY" },
           description:
-            "Vanaf 00:00 (Belgische tijd) op deze dag toont de website bij elke prijs het 'Nieuw bedrag na indexatie'. De site wordt die nacht automatisch opnieuw gebouwd. Leeg = geen geplande wijziging.",
+            "Vanaf 00:00 (Belgische tijd) op deze dag toont de website bij elke prijs het 'Nieuw bedrag na indexatie'. Dat gebeurt vanzelf, je hoeft die nacht niets te doen. Leeg = geen geplande wijziging.",
         }),
         defineField({ name: "annulatiebeleid", title: "Annulatiebeleid", type: "text", rows: 3 }),
         defineField({ name: "annulatiebeleidEn", title: "Annulatiebeleid (EN)", type: "text", rows: 3 }),
