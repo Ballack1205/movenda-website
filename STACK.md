@@ -51,7 +51,7 @@ Studio copy in **Dutch**. One “Teamlid” list, filterable by locatie. Unpubli
 
 Publish → webhook → site rebuild (~1 min). Tell Julie that so she does not think it is broken.
 
-Price indexation: Julie fills `nieuwBedrag` per Prijs and one date in Site-instellingen → Prijzen (`nieuwePrijzenVanaf`). Before that day the page ships both amounts and an inline script in `Layout.astro` swaps the visible price at 00:00 Belgian time; builds on or after the date bake in the new amount (JSON-LD and `llms-full.txt` only change on that next build). Afterwards move `nieuwBedrag` into `bedrag` and clear the date.
+Price indexation: Julie fills `nieuwBedrag` per Prijs and one date in Site-instellingen → Prijzen (`nieuwePrijzenVanaf`). Before that day the page ships both amounts and an inline script in `Layout.astro` swaps the visible price at 00:00 Belgian time; builds on or after the date bake in the new amount (JSON-LD and `llms-full.txt` only change on that next build). Afterwards run `npx sanity exec scripts/prijsindexatie-afronden.mjs --with-user-token -- --dry-run` in `studio/` (then without `--dry-run`): it moves every "nieuw" value into the regular field and clears the date. It refuses to run before the date.
 
 ---
 
