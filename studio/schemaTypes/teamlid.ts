@@ -317,6 +317,22 @@ export default defineType({
       description: "Staat op Prijzen bij deze coach onder Training & Coaching, naast het personal-trainingtarief.",
       components: opDeSite("/prijzen#tarief-pt"),
     }),
+    ...(
+      [
+        ["nieuwTariefKine", "kinesitherapie (€ / 30 min)"],
+        ["nieuwTariefPtMpc", "training & coaching (€ / 60 min, ex btw)"],
+        ["nieuwTariefPerformance", "high performance (€ / sessie)"],
+      ] as const
+    ).map(([name, wat]) =>
+      defineField({
+        name,
+        title: `Nieuw tarief ${wat} na indexatie`,
+        type: "number",
+        group: "tarieven",
+        description:
+          "Optioneel. Vanaf de datum in Site-instellingen → Prijzen → 'Nieuwe prijzen gelden vanaf' toont de website dit tarief. Leeg = het tarief verandert niet.",
+      }),
+    ),
     defineField({
       name: "clubs",
       title: "Clubs / partners",

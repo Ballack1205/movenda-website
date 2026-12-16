@@ -108,6 +108,8 @@ export interface Teamlid {
   tariefPt?: number;
   tariefPtMpc?: number;
   tariefPerformance?: number;
+  /** Indexed tariffs that take over on `vanaf`; swapped in the browser like Prijsitem.gepland. */
+  geplandeTarieven?: { vanaf: string } & Partial<Record<TariefVeld, number>>;
   clubs: Club[];
   /** Keuzehulp ("Wie past bij mij?") tags this person matches on. */
   keuzehulpTags: KeuzehulpTag[];
@@ -645,6 +647,36 @@ function metActueelBedrag(row: PrijsRij): Omit<Prijsitem, "exclBtw"> {
   return { ...rest, gepland: { bedrag: nieuwBedrag, vanaf: nieuwePrijzenVanaf } };
 }
 
+type TariefVeld = "tariefKine" | "tariefPtMpc" | "tariefPerformance";
+const NIEUW_TARIEF: Record<TariefVeld, string> = {
+  tariefKine: "nieuwTariefKine",
+  tariefPtMpc: "nieuwTariefPtMpc",
+  tariefPerformance: "nieuwTariefPerformance",
+};
+
+/** Same indexation rule as metActueelBedrag, for the per-colleague tariffs on /prijzen. */
+function metActueleTarieven(row: Teamlid): Teamlid {
+  const raw = row as Teamlid & Record<string, unknown>;
+  const vanaf = typeof raw.nieuwePrijzenVanaf === "string" ? raw.nieuwePrijzenVanaf : undefined;
+  const lid: Teamlid & Record<string, unknown> = { ...raw };
+  delete lid.nieuwePrijzenVanaf;
+  for (const [veld, nieuwVeld] of Object.entries(NIEUW_TARIEF) as [TariefVeld, string][]) {
+    const nieuw = raw[nieuwVeld];
+    delete lid[nieuwVeld];
+    if (typeof nieuw !== "number" || !vanaf) continue;
+    if (vandaagInBelgie() >= vanaf) lid[veld] = nieuw;
+    else lid.geplandeTarieven = { ...lid.geplandeTarieven, vanaf, [veld]: nieuw };
+  }
+  return lid;
+}
+
+/** prijsWissel for a colleague's tariff; `formatteer` renders the amount like the current one. */
+export function tariefWissel(lid: Teamlid, veld: TariefVeld, formatteer: (bedrag: number) => string): Record<string, string> {
+  const nieuw = lid.geplandeTarieven?.[veld];
+  if (!lid.geplandeTarieven || typeof nieuw !== "number") return {};
+  return { "data-prijs-vanaf": lid.geplandeTarieven.vanaf, "data-prijs-nieuw": formatteer(nieuw) };
+}
+
 /** data-attributes for a visible price, read by the price swap script in Layout.astro. */
 export function prijsWissel<T extends Pick<Prijsitem, "bedrag" | "gepland">>(
   item: T,
@@ -944,6 +976,8 @@ const teamlidProjection = `{
   "specialisaties": specialisaties[]->{ "id": _id, naam, naamEn, "dienst": dienst->{ "slug": slug.current, categorie } },
   "foto": foto.asset->url,
   tariefKine, tariefPt, tariefPtMpc, tariefPerformance,
+  nieuwTariefKine, nieuwTariefPtMpc, nieuwTariefPerformance,
+  "nieuwePrijzenVanaf": *[_id == "siteSettings"][0].prijzenInfo.nieuwePrijzenVanaf,
   clubs,
   "keuzehulpTags": keuzehulpTags[]->{ "id": _id, label, labelEn, categorie, volgorde, actief },
   "updatedAt": _updatedAt
@@ -1193,7 +1227,7 @@ function normalizeTeamlid(row: Teamlid): Teamlid {
   const fromSeed = seedTeamBySlug.get(row.slug);
   const rawRegels = (row.expertiseRegels || []) as unknown as ({ elementen?: ExpertiseElement[] } | null)[];
   return {
-    ...row,
+    ...metActueleTarieven(row),
     bio: alsTekst(row.bio as RichValue),
     bioEn: alsTekst(row.bioEn as RichValue) || fromSeed?.bioEn,
     motivatie: alsTekst(row.motivatie as RichValue) || undefined,

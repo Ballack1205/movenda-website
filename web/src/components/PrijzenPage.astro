@@ -9,6 +9,7 @@ import {
   paginaParagrafen,
   paginaTekst,
   getTeamleden,
+  tariefWissel,
   type Prijsitem,
   type Teamlid,
 } from "../lib/content";
@@ -186,7 +187,7 @@ const annulatie = prijzenInfoText(info, "annulatiebeleid", lang);
                     <span class="text-brand-muted" aria-hidden="true">+</span>
                   </summary>
                   <p class="pb-3 text-sm">
-                    <span class="font-medium">€{lid.tariefKine} / 30 min</span>
+                    <span class="font-medium" {...tariefWissel(lid, "tariefKine", (b) => `€${b} / 30 min`)}>€{lid.tariefKine} / 30 min</span>
                   </p>
                 </details>
               ))}
@@ -206,8 +207,8 @@ const annulatie = prijzenInfoText(info, "annulatiebeleid", lang);
                     <span class="text-brand-muted" aria-hidden="true">+</span>
                   </summary>
                   <p class="flex flex-wrap gap-x-6 gap-y-1 pb-3 text-sm">
-                    {lid.tariefPtMpc && <span><span class="text-brand-muted">{copy.pt}:</span> <span class="font-medium">€{lid.tariefPtMpc} / 60 min</span></span>}
-                    {lid.tariefPerformance && <span><span class="text-brand-muted">{copy.performance}:</span> <span class="font-medium">€{lid.tariefPerformance} / 60 min</span></span>}
+                    {lid.tariefPtMpc && <span><span class="text-brand-muted">{copy.pt}:</span> <span class="font-medium" {...tariefWissel(lid, "tariefPtMpc", (b) => `€${b} / 60 min`)}>€{lid.tariefPtMpc} / 60 min</span></span>}
+                    {lid.tariefPerformance && <span><span class="text-brand-muted">{copy.performance}:</span> <span class="font-medium" {...tariefWissel(lid, "tariefPerformance", (b) => `€${b} / 60 min`)}>€{lid.tariefPerformance} / 60 min</span></span>}
                   </p>
                 </details>
               ))}
