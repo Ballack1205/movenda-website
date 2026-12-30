@@ -248,6 +248,7 @@ function briefNav(diensten: Dienst[], lang: Lang, contact: NavLink, settings: Si
           { href: p("/over-ons/onze-visie"), label: w("onzeVisie") },
           { href: p("/team"), label: w("team") },
           { href: p("/events"), label: w("events") },
+          { href: p("/blog"), label: w("blog") },
           { href: p("/prijzen"), label: w("prijzen") },
           { href: p("/faq"), label: w("faq") },
           { href: p("/jobs"), label: w("vacatures") },
